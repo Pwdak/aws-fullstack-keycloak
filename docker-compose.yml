@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: appdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init/create_keycloak_db.sql:/docker-entrypoint-initdb.d/create_keycloak_db.sql:ro
+    ports:
+      - "5432:5432"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.4
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    command:
+      - start-dev
+      - --import-realm
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8080"
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3000
+      SESSION_SECRET: change_me
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/appdb
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: app
+      KEYCLOAK_CLIENT_ID: backend
+    depends_on:
+      - postgres
+      - keycloak
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+      - keycloak
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:

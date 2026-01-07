@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App avec Keycloak</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 2rem; }
+    button { margin-right: .5rem; }
+    #items { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Application</h1>
+  <div>
+    <button id="login">Se connecter</button>
+    <button id="logout">Se déconnecter</button>
+  </div>
+  <div id="status"></div>
+  <div>
+    <input id="itemName" placeholder="Nom de l'item">
+    <button id="addItem">Ajouter</button>
+  </div>
+  <pre id="items"></pre>
+  <script src="https://cdn.jsdelivr.net/npm/keycloak-js@21.1.0/dist/keycloak.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
